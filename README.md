@@ -1,0 +1,57 @@
+# Secure Cloud-Native CI/CD Demo
+
+A hands-on DevOps portfolio project. The application will be extended with CI/CD,
+container security scanning, Terraform-managed AWS infrastructure, Kubernetes
+deployment, and monitoring.
+
+## Phase 1: Run locally
+
+Create and activate a virtual environment, then install dependencies:
+
+```bash
+python -m venv .venv
+# Windows PowerShell:
+.\.venv\Scripts\Activate.ps1
+# macOS/Linux:
+source .venv/bin/activate
+
+pip install -r requirements.txt
+```
+
+Start the application:
+
+```bash
+python -m app.main
+```
+
+Open:
+- http://127.0.0.1:5000/
+- http://127.0.0.1:5000/health
+
+Run tests in another terminal:
+
+```bash
+pytest -v
+```
+
+## Phase 2 preview: Docker
+
+```bash
+docker build -t secure-cloud-devops:1.0 .
+docker run --rm -p 5000:5000 secure-cloud-devops:1.0
+```
+
+Then visit http://127.0.0.1:5000/health.
+
+## Project status
+
+- [x] Flask application and health endpoint
+- [x] Automated endpoint tests
+- [x] Initial Dockerfile
+- [ ] GitHub repository and CI workflow
+- [ ] Trivy image scanning
+- [ ] Terraform AWS infrastructure
+- [ ] Kubernetes deployment
+- [ ] Prometheus and Grafana monitoring
+
+Only mark phases complete after running and verifying them.
