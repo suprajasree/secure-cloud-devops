@@ -1,0 +1,12 @@
+flowchart TD
+    A[GitHub Repository] --> B[GitHub Actions CI]
+    B --> C[Python Tests]
+    B --> D[Docker Build]
+    D --> E[Trivy Security Scan]
+
+    F[Terraform] --> G[AWS VPC]
+    G --> H[Public Subnet]
+    H --> I[Security Group]
+    I --> J[EC2 Instance - Planned]
+    J --> K[Docker Container]
+    K --> L[Flask Application]

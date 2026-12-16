@@ -117,3 +117,37 @@ executed.
 
 
 
+\## Architecture Diagram
+
+
+
+The following diagram illustrates the CI/CD pipeline and planned AWS infrastructure.
+
+
+
+```mermaid
+
+flowchart TD
+
+&#x20;   A\[GitHub Repository] --> B\[GitHub Actions CI]
+
+&#x20;   B --> C\[Python Tests]
+
+&#x20;   B --> D\[Docker Build]
+
+&#x20;   D --> E\[Trivy Security Scan]
+
+
+
+&#x20;   F\[Terraform] --> G\[AWS VPC]
+
+&#x20;   G --> H\[Public Subnet]
+
+&#x20;   H --> I\[Security Group]
+
+&#x20;   I --> J\[EC2 Instance - Planned]
+
+&#x20;   J --> K\[Docker Container]
+
+&#x20;   K --> L\[Flask Application]
+
