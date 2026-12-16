@@ -11,7 +11,7 @@ Create and activate a virtual environment, then install dependencies:
 ```bash
 python -m venv .venv
 # Windows PowerShell:
-.\.venv\Scripts\Activate.ps1
+.\\.venv\\Scripts\\Activate.ps1
 # macOS/Linux:
 source .venv/bin/activate
 
@@ -25,8 +25,9 @@ python -m app.main
 ```
 
 Open:
-- http://127.0.0.1:5000/
-- http://127.0.0.1:5000/health
+
+* http://127.0.0.1:5000/
+* http://127.0.0.1:5000/health
 
 Run tests in another terminal:
 
@@ -45,13 +46,74 @@ Then visit http://127.0.0.1:5000/health.
 
 ## Project status
 
-- [x] Flask application and health endpoint
-- [x] Automated endpoint tests
-- [x] Initial Dockerfile
-- [ ] GitHub repository and CI workflow
-- [ ] Trivy image scanning
-- [ ] Terraform AWS infrastructure
-- [ ] Kubernetes deployment
-- [ ] Prometheus and Grafana monitoring
+* \[x] Flask application and health endpoint
+* \[x] Automated endpoint tests
+* \[x] Initial Dockerfile
+* \[ ] GitHub repository and CI workflow
+* \[ ] Trivy image scanning
+* \[ ] Terraform AWS infrastructure
+* \[ ] Kubernetes deployment
+* \[ ] Prometheus and Grafana monitoring
 
 Only mark phases complete after running and verifying them.
+
+
+
+
+
+\## AWS Infrastructure with Terraform
+
+
+
+The project includes Terraform configuration to provision:
+
+
+
+\- Custom AWS VPC (10.0.0.0/16)
+
+\- Public subnet (10.0.1.0/24)
+
+\- Internet Gateway
+
+\- Public route table
+
+\- Security group with restricted SSH access
+
+\- EC2 instance configuration (Amazon Linux 2023)
+
+\- Encrypted 8 GB gp3 root volume
+
+
+
+\## Automated Application Deployment
+
+
+
+An EC2 user-data script is configured to:
+
+
+
+1\. Install Docker and Git.
+
+2\. Enable and start Docker.
+
+3\. Clone the application repository.
+
+4\. Build the Docker image.
+
+5\. Run the Flask application on port 80.
+
+
+
+\## Infrastructure Safety
+
+
+
+Terraform configuration has been validated and reviewed using
+
+`terraform plan`. EC2 deployment has intentionally not been
+
+executed.
+
+
+
