@@ -116,6 +116,18 @@ Terraform configuration has been validated and reviewed using
 executed.
 
 
+### Secure EC2 Access with AWS Systems Manager
+
+The infrastructure configuration includes:
+
+- IAM role for EC2 with the `AmazonSSMManagedInstanceCore` managed policy.
+- IAM instance profile to associate the role with the EC2 instance.
+- AWS Systems Manager Session Manager for remote instance administration.
+- No inbound SSH access (port 22 removed).
+- HTTP access on port 80 for the Flask application.
+
+**Security benefit:** Remote administration is designed to use AWS Systems Manager instead of exposing SSH access through the security group.
+
 
 \## Architecture Diagram
 

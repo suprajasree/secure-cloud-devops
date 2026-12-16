@@ -81,14 +81,6 @@ resource "aws_security_group" "app" {
   vpc_id      = aws_vpc.main.id
 
   ingress {
-    description = "SSH from administrator IP only"
-    from_port   = 22
-    to_port     = 22
-    protocol    = "tcp"
-    cidr_blocks = [var.admin_cidr]
-  }
-
-  ingress {
     description = "HTTP web traffic"
     from_port   = 80
     to_port     = 80
@@ -111,12 +103,12 @@ resource "aws_security_group" "app" {
 }
 # EC2 instance configuration
 resource "aws_instance" "app" {
-  ami                    = "ami-0e44ec6b0201b9709"
-  instance_type          = "t3.micro"
-  subnet_id              = aws_subnet.public.id
-  vpc_security_group_ids = [aws_security_group.app.id]
-  user_data              = file("${path.module}/user_data.sh")
-
+  ami                         = "ami-0e44ec6b0201b9709"
+  instance_type               = "t3.micro"
+  subnet_id                   = aws_subnet.public.id
+  vpc_security_group_ids      = [aws_security_group.app.id]
+  iam_instance_profile        = aws_iam_instance_profile.app.name
+  user_data                   = file("${path.module}/user_data.sh")
   associate_public_ip_address = true
 
   root_block_device {
@@ -130,4 +122,40 @@ resource "aws_instance" "app" {
     Environment = "dev"
     Project     = "SecureCloudDevOps"
   }
+}
+
+# IAM role for EC2 Systems Manager access
+
+resource "aws_iam_role" "ec2_ssm" {
+  name = "secure-cloud-devops-ec2-ssm-role"
+
+  assume_role_policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Effect = "Allow"
+        Principal = {
+          Service = "ec2.amazonaws.com"
+        }
+        Action = "sts:AssumeRole"
+      }
+    ]
+  })
+
+  tags = {
+    Name    = "secure-cloud-devops-ec2-ssm-role"
+    Project = "SecureCloudDevOps"
+  }
+}
+
+# Attach AWS Systems Manager permissions
+resource "aws_iam_role_policy_attachment" "ssm" {
+  role       = aws_iam_role.ec2_ssm.name
+  policy_arn = "arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore"
+}
+
+# Instance profile for EC2
+resource "aws_iam_instance_profile" "app" {
+  name = "secure-cloud-devops-ec2-profile"
+  role = aws_iam_role.ec2_ssm.name
 }

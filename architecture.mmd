@@ -1,3 +1,4 @@
+
 flowchart TD
     A[GitHub Repository] --> B[GitHub Actions CI]
     B --> C[Python Tests]
@@ -6,7 +7,11 @@ flowchart TD
 
     F[Terraform] --> G[AWS VPC]
     G --> H[Public Subnet]
-    H --> I[Security Group]
+    H --> I[Security Group - HTTP 80]
     I --> J[EC2 Instance - Planned]
     J --> K[Docker Container]
     K --> L[Flask Application]
+
+    M[IAM Role] --> N[EC2 Instance Profile]
+    N --> J
+    O[AWS Systems Manager] -.-> J
