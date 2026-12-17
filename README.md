@@ -1,141 +1,169 @@
-# Secure Cloud-Native CI/CD Demo
+# Secure Cloud DevOps
 
-A hands-on DevOps portfolio project. The application will be extended with CI/CD,
-container security scanning, Terraform-managed AWS infrastructure, Kubernetes
-deployment, and monitoring.
+A hands-on DevOps portfolio project demonstrating a Python Flask application, Docker containerization, GitHub Actions CI/CD, Trivy vulnerability scanning, and Terraform-managed AWS infrastructure.
 
-## Phase 1: Run locally
+## 1. Application
 
-Create and activate a virtual environment, then install dependencies:
+The Flask application provides:
+
+- `/` – Application information.
+- `/health` – Application health-check endpoint.
+
+### Run locally
 
 ```bash
 python -m venv .venv
-# Windows PowerShell:
-.\\.venv\\Scripts\\Activate.ps1
-# macOS/Linux:
-source .venv/bin/activate
+```
 
+Windows PowerShell:
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+```
+
+Install dependencies:
+
+```bash
 pip install -r requirements.txt
 ```
 
 Start the application:
 
 ```bash
-python -m app.main
+python -m flask --app app.main run --host 127.0.0.1 --port 5000
 ```
 
-Open:
-
-* http://127.0.0.1:5000/
-* http://127.0.0.1:5000/health
-
-Run tests in another terminal:
+Run automated tests:
 
 ```bash
-pytest -v
+python -m pytest -v
 ```
 
-## Phase 2 preview: Docker
+## 2. Docker
+
+Build the Docker image:
 
 ```bash
-docker build -t secure-cloud-devops:1.0 .
-docker run --rm -p 5000:5000 secure-cloud-devops:1.0
+docker build -t secure-cloud-devops:v1 .
 ```
 
-Then visit http://127.0.0.1:5000/health.
+Run the container:
 
-## Project status
+```bash
+docker run -d --name secure-cloud-container -p 8080:5000 secure-cloud-devops:v1
+```
 
-* \[x] Flask application and health endpoint
-* \[x] Automated endpoint tests
-* \[x] Initial Dockerfile
-* \[ ] GitHub repository and CI workflow
-* \[ ] Trivy image scanning
-* \[ ] Terraform AWS infrastructure
-* \[ ] Kubernetes deployment
-* \[ ] Prometheus and Grafana monitoring
+Test the health endpoint:
 
-Only mark phases complete after running and verifying them.
+```text
+http://127.0.0.1:8080/health
+```
 
+The application runs inside a Docker container using Gunicorn.
 
+## 3. CI/CD with GitHub Actions
 
+The GitHub Actions workflow automates:
 
+1. Repository checkout.
+2. Python environment setup.
+3. Dependency installation.
+4. Automated pytest execution.
+5. Docker image build.
+6. Trivy container image vulnerability scanning.
 
-\## AWS Infrastructure with Terraform
+The workflow has been executed successfully on GitHub Actions.
 
+## 4. Container Security with Trivy
 
+Trivy is integrated into the GitHub Actions pipeline to scan the Docker image for:
 
-The project includes Terraform configuration to provision:
+- Operating system vulnerabilities.
+- Application library vulnerabilities.
+- High and critical severity findings.
 
+The current workflow reports vulnerabilities but does not fail the pipeline solely because findings exist (`exit-code: '0'`).
 
+## 5. AWS Infrastructure with Terraform
 
-\- Custom AWS VPC (10.0.0.0/16)
+Terraform configuration covers:
 
-\- Public subnet (10.0.1.0/24)
+- Custom AWS VPC (`10.0.0.0/16`).
+- Public subnet (`10.0.1.0/24`).
+- Internet Gateway.
+- Public route table and association.
+- Application security group.
+- Amazon Linux 2023 EC2 instance configuration.
+- Encrypted 8 GB gp3 root volume.
 
-\- Internet Gateway
+The VPC, subnet, Internet Gateway, route table, route table association, and security group already exist in AWS and are managed through Terraform state.
 
-\- Public route table
+## 6. Secure EC2 Administration with AWS Systems Manager
 
-\- Security group with restricted SSH access
+The Terraform configuration includes:
 
-\- EC2 instance configuration (Amazon Linux 2023)
-
-\- Encrypted 8 GB gp3 root volume
-
-
-
-\## Automated Application Deployment
-
-
-
-An EC2 user-data script is configured to:
-
-
-
-1\. Install Docker and Git.
-
-2\. Enable and start Docker.
-
-3\. Clone the application repository.
-
-4\. Build the Docker image.
-
-5\. Run the Flask application on port 80.
-
-
-
-\## Infrastructure Safety
-
-
-
-Terraform configuration has been validated and reviewed using
-
-`terraform plan`. EC2 deployment has intentionally not been
-
-executed.
-
-
-### Secure EC2 Access with AWS Systems Manager
-
-The infrastructure configuration includes:
-
-- IAM role for EC2 with the `AmazonSSMManagedInstanceCore` managed policy.
-- IAM instance profile to associate the role with the EC2 instance.
-- AWS Systems Manager Session Manager for remote instance administration.
-- No inbound SSH access (port 22 removed).
+- IAM role for EC2.
+- `AmazonSSMManagedInstanceCore` managed policy attachment.
+- IAM instance profile.
+- AWS Systems Manager Session Manager configuration.
+- Removal of inbound SSH access in the desired security group configuration.
 - HTTP access on port 80 for the Flask application.
 
-**Security benefit:** Remote administration is designed to use AWS Systems Manager instead of exposing SSH access through the security group.
+The EC2 instance and its IAM resources are planned but have not been created. The security group change removing SSH is also planned but has not been applied. Therefore, Session Manager access has not yet been tested on a deployed instance.
 
+## 7. Automated EC2 Deployment Configuration
 
+The `user_data.sh` script is configured to:
 
-## Architecture Diagram
+1. Install Docker and Git.
+2. Enable and start Docker.
+3. Clone the GitHub repository.
+4. Build the Docker image.
+5. Run the Flask application on port 80.
+
+This deployment script has been prepared as part of the Terraform configuration. It has not been executed on an EC2 instance.
+
+## 8. Infrastructure Validation and Cost Safety
+
+The Terraform configuration has passed:
+
+```bash
+terraform fmt -recursive
+terraform validate
+terraform plan
+```
+
+The latest execution plan shows:
+
+- 4 resources to add.
+- 1 resource to change.
+- 0 resources to destroy.
+
+The plan was reviewed but not applied. EC2 deployment has intentionally been deferred to avoid additional AWS charges.
+
+## 9. Architecture Diagram
 
 The following diagram illustrates the CI/CD pipeline and planned AWS infrastructure.
 
 ![Secure Cloud DevOps Architecture](architecture.png)
 
-### Architecture source
+Editable Mermaid source: [architecture.mmd](architecture.mmd).
 
-The editable Mermaid source is available in [architecture.mmd](architecture.mmd).
+## 10. Future Enhancements
+
+- Kubernetes deployment.
+- Prometheus monitoring.
+- Grafana dashboards.
+- Further infrastructure and security automation.
+
+## Technologies Used
+
+- Python
+- Flask
+- Pytest
+- Docker
+- Git and GitHub
+- GitHub Actions
+- Trivy
+- Terraform
+- AWS VPC, EC2, IAM and Systems Manager
