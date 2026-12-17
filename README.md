@@ -129,37 +129,13 @@ The infrastructure configuration includes:
 **Security benefit:** Remote administration is designed to use AWS Systems Manager instead of exposing SSH access through the security group.
 
 
-\## Architecture Diagram
 
-
+## Architecture Diagram
 
 The following diagram illustrates the CI/CD pipeline and planned AWS infrastructure.
 
+![Secure Cloud DevOps Architecture](architecture.png)
 
+### Architecture source
 
-```mermaid
-
-flowchart TD
-
-&#x20;   A\[GitHub Repository] --> B\[GitHub Actions CI]
-
-&#x20;   B --> C\[Python Tests]
-
-&#x20;   B --> D\[Docker Build]
-
-&#x20;   D --> E\[Trivy Security Scan]
-
-
-
-&#x20;   F\[Terraform] --> G\[AWS VPC]
-
-&#x20;   G --> H\[Public Subnet]
-
-&#x20;   H --> I\[Security Group]
-
-&#x20;   I --> J\[EC2 Instance - Planned]
-
-&#x20;   J --> K\[Docker Container]
-
-&#x20;   K --> L\[Flask Application]
-
+The editable Mermaid source is available in [architecture.mmd](architecture.mmd).
